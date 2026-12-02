@@ -37,6 +37,7 @@ export const LEAD_TAGS: GuideItem[] = [
   { label: 'payment_link_sent', tone: 'primary', text: 'The payment link was sent — by the journey or by a team member. The journey will not send its automatic payment link again.' },
   { label: 'paid', tone: 'emerald', text: 'The person paid. All sales follow-ups stop for them.' },
   { label: 'manually_closed', tone: 'muted', text: 'A team member closed this lead by hand. Automatic messages stop.' },
+  { label: 'bot_detected', tone: 'violet', text: 'This number is an automatic reply bot (another business), not a person. Our journey and AI stop messaging it. Remove the tag if it is a real person.' },
   { label: 'closed_lost', tone: 'rose', text: 'The person said they are not interested, or stopped responding at the end of follow-ups. If they message again, the team is notified.' },
 ];
 
@@ -209,7 +210,7 @@ export const GUIDES: Record<string, Guide> = {
       {
         title: 'Labels on a card',
         items: [
-          { label: '🔥 Customer asked for a call', tone: 'amber', text: 'Priority — call these first. It stops being Priority once you tap Spoke to them or All done, or add a note (Didn\x27t pick up keeps it Priority). If the customer asks again, it becomes Priority again.' },
+          { label: '🔥 Customer asked for a call', tone: 'amber', text: 'Priority — call these first. It stops being Priority once you tap Spoke to them or All done, or add a note (Didn\x27t pick up keeps it Priority). If the customer asks again (even with a new time), it moves back to the top, back to waiting, with the new time and ×2, ×3 … showing how many times they asked.' },
           { label: '⏰ Waiting 2+ hours', tone: 'rose', text: 'Nobody has called yet and they asked more than 2 hours ago.' },
           { label: '📅 Call at …', tone: 'sky', text: 'The time the customer asked to be called. Turns red when it is time.' },
           { label: 'Asked in chat', tone: 'violet', text: 'The customer wrote “call me” in a message and the AI noticed it. Shows the time they asked for, if any.' },
@@ -242,7 +243,7 @@ export const GUIDES: Record<string, Guide> = {
       {
         title: 'Not on WhatsApp (tab at the top)',
         items: [
-          { label: 'Who is here', tone: 'muted', text: 'Leads whose number has no WhatsApp: WhatsApp said "undeliverable" twice and they never wrote to us. Their WhatsApp messages are stopped.' },
+          { label: 'Who is here', tone: 'muted', text: 'Leads whose number has no WhatsApp: WhatsApp said "undeliverable" to our first message and they never wrote to us. Their WhatsApp messages are stopped.' },
           { label: 'What to do', text: 'Call them, ask for their WhatsApp number, type it in, choose where the messages should start, then tap Save & start.' },
           { label: 'Automatic', text: 'If the number ever writes to us on WhatsApp, it leaves this list by itself.' },
         ],
@@ -258,7 +259,7 @@ export const GUIDES: Record<string, Guide> = {
     ],
     tips: [
       'If the same person asks again after Done, the request opens again automatically.',
-      'Send payment link uses a normal message if they wrote in the last 24 hours, otherwise the approved “general update” template.',
+      'Send payment link uses a normal message if they wrote in the last 24 hours, otherwise the approved payment template (sg_nurture_payment).',
       'Callers see only their own leads’ requests.',
     ],
     tags: true,
