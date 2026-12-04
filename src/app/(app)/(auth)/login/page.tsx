@@ -46,7 +46,9 @@ function LoginPageInner() {
       ? t("linkExpired")
       : linkError === "link_invalid"
         ? t("linkInvalid")
-        : null;
+        : searchParams.get("expired") === "1"
+          ? t("sessionExpired") // 30-day session limit (src/lib/auth/session-policy.ts)
+          : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
