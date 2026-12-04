@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { featureDisabledBody, featureForPath, isFeatureEnabled } from '@/lib/features'
 import { accessVerdict, areaForPath, parseAccess } from '@/lib/auth/permissions'
+import { SESSION_START_COOKIE, sessionStartCookie, sessionVerdict, isTransientAuthError, hasAuthCookie } from '@/lib/auth/session-policy'
 
 export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -25,7 +26,8 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user: verifiedUser }, error: authError } = await supabase.auth.getUser()
+  let user = verifiedUser
 
   // getUser() transparently refreshes an expired access token, which
   // ROTATES the refresh token and writes the new cookies onto
@@ -42,6 +44,37 @@ export async function middleware(request: NextRequest) {
       response.cookies.set(cookie)
     })
     return response
+  }
+
+  // Couldn't reach Supabase Auth (network blip, 5xx, rate limit) while the
+  // browser still holds a session: that is NOT a sign-out. Let the request
+  // through unchanged — route handlers verify the user themselves and the
+  // database policies still apply — instead of bouncing to /login.
+  if (!user && isTransientAuthError(authError) && hasAuthCookie(request.cookies.getAll())) {
+    console.warn('[middleware] auth check unavailable, keeping the session:', authError?.message)
+    return supabaseResponse
+  }
+
+  // Session lifetime: signed in until they sign out, at most 30 days from
+  // the sign-in (src/lib/auth/session-policy.ts).
+  const started = request.cookies.get(SESSION_START_COOKIE)?.value
+  const verdict = sessionVerdict(user?.id ?? null, started, Date.now())
+  if (verdict === 'expired') {
+    await supabase.auth.signOut({ scope: 'local' })
+    supabaseResponse.cookies.set(SESSION_START_COOKIE, '', { path: '/', maxAge: 0 })
+    user = null
+    if (request.nextUrl.pathname.startsWith('/api/')) {
+      return withRefreshedCookies(NextResponse.json({ error: 'Session expired — please sign in again' }, { status: 401 }))
+    }
+    const url = request.nextUrl.clone()
+    url.pathname = '/login'
+    url.search = '?expired=1'
+    return withRefreshedCookies(NextResponse.redirect(url))
+  } else if (verdict === 'start' && user) {
+    const c = sessionStartCookie(user.id, Date.now())
+    supabaseResponse.cookies.set(c.name, c.value, c.options)
+  } else if (verdict === 'clear') {
+    supabaseResponse.cookies.set(SESSION_START_COOKIE, '', { path: '/', maxAge: 0 })
   }
 
   // Root page - redirect admin to /admin and regular users to /dashboard

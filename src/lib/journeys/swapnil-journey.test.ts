@@ -572,7 +572,7 @@ describe('no response → re-invite → Stage A/B/C at 11 AM every 2nd day → C
     const b = templates('sg_nurture_postwebinar');
     expect(b).toHaveLength(3);
     for (let i = 1; i < b.length; i++) expect(Math.round((b[i].at.getTime() - b[i - 1].at.getTime()) / H)).toBe(72);
-  });
+  }, 20_000); // two leads × 3 weeks of ticks
 
   it('Meta quality: the last 2 marketing messages were never read → no 3rd, closed early', async () => {
     leadReads = false;

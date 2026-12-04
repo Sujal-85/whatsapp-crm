@@ -79,6 +79,13 @@ interface AuthContextValue {
    */
   loading: boolean;
   /**
+   * True once the session check has actually answered (signed in or not).
+   * `loading` can turn false earlier (a 3 s safety timer so the chrome
+   * renders on a slow network) — never send the user to /login on that
+   * alone, or a slow token refresh looks like a sign-out.
+   */
+  sessionChecked: boolean;
+  /**
    * Profile-row loading. Stays true until `fetchProfile` settles
    * (success, missing row, or error). Code that branches on
    * `profile.beta_features` MUST gate on this — otherwise it sees the
@@ -183,6 +190,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<AccountSummary | null>(null);
   const [access, setAccess] = useState<MyAccess | null>(null);
   const [loading, setLoading] = useState(true);
+  const [sessionChecked, setSessionChecked] = useState(false);
   // Why the account/role couldn't be established, when it couldn't.
   // Null on the happy path.
   const [statusDetail, setStatusDetail] = useState<string | null>(null);
@@ -369,6 +377,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!mounted) return;
         const currentUser = session?.user ?? null;
         setUser(currentUser);
+        // An error (e.g. the network dropped mid-refresh) is not an answer:
+        // leave it to onAuthStateChange instead of treating it as signed out.
+        if (currentUser || !error) setSessionChecked(true);
 
         if (currentUser) {
           // Don't block session loading on profile fetch — chrome
@@ -398,6 +409,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return;
       const currentUser = session?.user ?? null;
       setUser(currentUser);
+      setSessionChecked(true);
 
       if (currentUser) {
         if (currentUser.id !== lastFetchedUserIdRef.current) {
@@ -490,6 +502,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         profile,
         loading,
+        sessionChecked,
         profileLoading,
         signOut,
         refreshProfile,
@@ -523,6 +536,7 @@ export function useAuth(): AuthContextValue {
       user: null,
       profile: null,
       loading: false,
+      sessionChecked: true,
       profileLoading: false,
       signOut: async () => {
         window.location.href = "/login";
