@@ -2621,7 +2621,7 @@
     "title": "Solicitudes de llamada",
     "subtitle": "Personas que pidieron una llamada. Llámalas y marca qué pasó.",
     "refresh": "Actualizar",
-    "statWaiting": "Esperando llamada",
+    "statWaiting": "Total de solicitudes abiertas (histórico)",
     "statToday": "Solicitudes hoy",
     "statHandledToday": "Llamadas hoy",
     "dailyTitle": "Solicitudes por día (últimos 14 días)",

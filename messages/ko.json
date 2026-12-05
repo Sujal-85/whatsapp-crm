@@ -2621,7 +2621,7 @@
     "title": "콜백 요청",
     "subtitle": "전화를 요청한 사람들입니다. 전화한 뒤 결과를 표시하세요.",
     "refresh": "새로고침",
-    "statWaiting": "전화 대기 중",
+    "statWaiting": "전체 열린 요청 (누적)",
     "statToday": "오늘 요청",
     "statHandledToday": "오늘 통화",
     "dailyTitle": "일별 요청 (최근 14일)",

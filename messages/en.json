@@ -2621,7 +2621,7 @@
     "title": "Callback requests",
     "subtitle": "People waiting for your call. Call them, then tap what happened.",
     "refresh": "Refresh",
-    "statWaiting": "Waiting for your call",
+    "statWaiting": "Total open requests (all time)",
     "statToday": "New today",
     "statHandledToday": "Handled today",
     "dailyTitle": "Requests per day (last 14 days)",
