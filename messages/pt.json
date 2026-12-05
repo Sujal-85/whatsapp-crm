@@ -2621,7 +2621,7 @@
     "title": "Pedidos de ligação",
     "subtitle": "Pessoas que pediram uma ligação. Ligue e marque o que aconteceu.",
     "refresh": "Atualizar",
-    "statWaiting": "Aguardando ligação",
+    "statWaiting": "Total de solicitações abertas (desde o início)",
     "statToday": "Pedidos hoje",
     "statHandledToday": "Ligações hoje",
     "dailyTitle": "Pedidos por dia (últimos 14 dias)",
