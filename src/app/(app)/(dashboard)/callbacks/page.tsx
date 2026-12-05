@@ -41,6 +41,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Hint } from '@/components/ui/hint';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { confirmDialog } from '@/components/ui/confirm-dialog';
 import { cn } from '@/lib/utils';
 import { CallbackNoteDialog } from '@/components/callbacks/callback-note-dialog';
@@ -785,9 +786,9 @@ export default function CallbacksPage() {
       {/* Headline numbers (+ 14-day trend for owners/admins) */}
       <div className={cn('grid gap-3', canManageMembers ? 'sm:grid-cols-3 lg:grid-cols-[1fr_1fr_1fr_1.4fr]' : 'grid-cols-3')}>
         {[
-          { label: t('statWaiting'), value: data?.stats.open, icon: Clock, tone: 'text-amber-600 bg-amber-500/15 dark:text-amber-400' },
-          { label: t('statToday'), value: data?.stats.today, icon: PhoneCall, tone: 'text-primary bg-primary/15' },
-          { label: t('statHandledToday'), value: data?.stats.handled_today, icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-500/15 dark:text-emerald-400' },
+          { label: t('statWaiting'), info: t('statWaitingInfo'), value: data?.stats.open, icon: Clock, tone: 'text-amber-600 bg-amber-500/15 dark:text-amber-400' },
+          { label: t('statToday'), info: t('statTodayInfo'), value: data?.stats.today, icon: PhoneCall, tone: 'text-primary bg-primary/15' },
+          { label: t('statHandledToday'), info: t('statHandledTodayInfo'), value: data?.stats.handled_today, icon: CheckCircle2, tone: 'text-emerald-600 bg-emerald-500/15 dark:text-emerald-400' },
         ].map((s) => (
           <div key={s.label} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
             <span className={cn('hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:flex', s.tone)} aria-hidden>
@@ -795,7 +796,18 @@ export default function CallbacksPage() {
             </span>
             <div className="min-w-0">
               <p className="text-2xl leading-tight font-bold tabular-nums text-foreground">{s.value ?? '—'}</p>
-              <p className="text-xs leading-snug text-muted-foreground">{s.label}</p>
+              <div className="flex items-center gap-1.5 text-xs leading-snug text-muted-foreground">
+                <span>{s.label}</span>
+                <Tooltip>
+                  <TooltipTrigger
+                    className="inline-flex shrink-0 rounded-full text-muted-foreground/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    aria-label={s.info}
+                  >
+                    <Info className="size-3.5" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">{s.info}</TooltipContent>
+                </Tooltip>
+              </div>
             </div>
           </div>
         ))}
